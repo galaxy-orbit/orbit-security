@@ -1,3 +1,4 @@
+import { HttpException } from '@galaxy-stack/orbit-core';
 import { CryptoUtils } from '../utils/crypto.utils';
 
 export interface CsrfOptions {
@@ -16,11 +17,11 @@ export interface CsrfCookieOptions {
   maxAge?: number;
 }
 
-export class CsrfException extends Error {
+export class CsrfException extends HttpException {
   public readonly statusCode = 403;
 
   constructor(message: string = 'Invalid CSRF token') {
-    super(message);
+    super(message, 403);
     this.name = 'CsrfException';
   }
 }

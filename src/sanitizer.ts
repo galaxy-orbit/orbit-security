@@ -1,3 +1,5 @@
+import { BadRequestException } from '@galaxy-stack/orbit-core';
+
 export interface SanitizerOptions {
   stripHtml?: boolean;
   escapeHtml?: boolean;
@@ -26,21 +28,24 @@ const HTML_ENTITIES: Record<string, string> = {
   '=': '&#x3D;',
 };
 
+// NOTE: these patterns are used with RegExp#test(). None of them may carry the
+// global ("g") flag: a stateful lastIndex makes repeated detections alternate
+// between true and false across calls.
 const SQL_PATTERNS = [
-  /(\b(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|TRUNCATE|EXEC|UNION|DECLARE)\b)/gi,
-  /(--)|(;)|(\/\*)|(\*\/)/g,
-  /(\bOR\b|\bAND\b)\s*\d+\s*=\s*\d+/gi,
-  /'.*?--/g,
-  /'\s*(OR|AND)\s*'?\d*'?\s*=\s*'?\d*'?/gi,
+  /(\b(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|TRUNCATE|EXEC|UNION|DECLARE)\b)/i,
+  /(--)|(;)|(\/\*)|(\*\/)/,
+  /(\bOR\b|\bAND\b)\s*\d+\s*=\s*\d+/i,
+  /'.*?--/,
+  /'\s*(OR|AND)\s*'?\d*'?\s*=\s*'?\d*'?/i,
 ];
 
 const XSS_PATTERNS = [
-  /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-  /javascript:/gi,
-  /on\w+\s*=/gi,
-  /data:/gi,
-  /vbscript:/gi,
-  /expression\s*\(/gi,
+  /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/i,
+  /javascript:/i,
+  /on\w+\s*=/i,
+  /data:/i,
+  /vbscript:/i,
+  /expression\s*\(/i,
 ];
 
 export function escapeHtml(str: string): string {
@@ -211,7 +216,7 @@ export class XssPipe {
   transform(value: unknown): unknown {
     if (typeof value === 'string') {
       if (detectXss(value)) {
-        throw new Error('XSS attack detected');
+        throw new BadRequestException('XSS attack detected');
       }
       return escapeHtml(value);
     }
@@ -236,7 +241,7 @@ export class SqlInjectionPipe {
   transform(value: unknown): unknown {
     if (typeof value === 'string') {
       if (detectSqlInjection(value)) {
-        throw new Error('SQL injection attempt detected');
+        throw new BadRequestException('SQL injection attempt detected');
       }
       return value;
     }

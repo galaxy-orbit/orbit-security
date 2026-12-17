@@ -10,9 +10,6 @@ Part of the [Orbit framework](https://github.com/galaxy-orbit/packages) — a Ne
 ```bash
 bun add @galaxy-stack/orbit-security
 ```
-
-# @galaxy-stack/orbit-security
-
 ## Mô tả
 Module bảo mật cho Orbit với Helmet middleware, CSRF protection và Crypto utilities.
 
