@@ -1,6 +1,6 @@
 {
   "name": "@galaxy-stack/orbit-security",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Security middleware and utilities for Orbit framework",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,7 +20,7 @@
     "changeset": "changeset"
   },
   "dependencies": {
-    "@galaxy-stack/orbit-core": "^0.3.0"
+    "@galaxy-stack/orbit-core": "^0.4.0"
   },
   "devDependencies": {
     "typescript": "^5.0.0",
@@ -29,7 +29,17 @@
     "@types/bun": "latest",
     "@types/node": "^22.0.0"
   },
+  "keywords": [
+    "orbit",
+    "bun",
+    "security",
+    "helmet",
+    "csrf",
+    "sanitize",
+    "middleware"
+  ],
   "author": "Orbit Team",
+  "sideEffects": false,
   "license": "MIT",
   "publishConfig": {
     "access": "public"
